@@ -1,0 +1,1228 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Controle de Chamados UNIFEB</title>
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect fill='%23003d7a' width='100' height='100'/><text x='50' y='65' font-size='70' font-weight='bold' fill='%23ffa500' text-anchor='middle'>U</text></svg>">
+    <!-- CDN DO CHART.JS -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #0a1628 0%, #1a2f4d 100%);
+            color: #fff;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* ===== BARRA SUPERIOR (HEADER TOPBAR) ===== */
+        .topbar {
+            width: 100%;
+            height: 90px;
+            background: rgba(10, 22, 40, 0.98);
+            border-bottom: 2px solid rgba(255, 165, 0, 0.4);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 30px;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            box-shadow: 0 6px 25px rgba(0, 0, 0, 0.45);
+        }
+
+        .topbar-left {
+            display: flex;
+            align-items: center;
+            gap: 25px;
+        }
+
+        .topbar-logo {
+            height: 55px;
+            width: auto;
+            object-fit: contain;
+        }
+
+        .topbar-title h1 {
+            font-size: 26px;
+            font-weight: 700;
+            color: #ffffff;
+            line-height: 1.2;
+        }
+
+        .topbar-title p {
+            font-size: 12px;
+            color: #ffa500;
+            font-weight: 700;
+            letter-spacing: 0.8px;
+        }
+
+        .topbar-right {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+        }
+
+        .status-badge {
+            padding: 10px 20px;
+            background: rgba(0, 200, 100, 0.25);
+            border: 2px solid #00c864;
+            border-radius: 25px;
+            color: #00c864;
+            font-size: 13px;
+            font-weight: 700;
+        }
+
+        .user-box {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            padding: 8px 8px 8px 20px;
+            border: 2px solid rgba(255, 165, 0, 0.5);
+            border-radius: 30px;
+            background: rgba(10, 22, 40, 0.7);
+        }
+
+        .user-info {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 14px;
+            color: #ffa500;
+            font-weight: 600;
+        }
+
+        .btn-logout {
+            background: #ff6b35;
+            color: #ffffff;
+            border: none;
+            padding: 8px 20px;
+            border-radius: 20px;
+            font-size: 13px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .btn-logout:hover {
+            background: #ff7a50;
+            transform: scale(1.03);
+        }
+
+        /* ===== ESTRUTURA PRINCIPAL ===== */
+        .app-layout {
+            display: flex;
+            flex: 1;
+            min-height: calc(100vh - 90px);
+        }
+
+        /* ===== SIDEBAR ===== */
+        .sidebar {
+            width: 270px;
+            background: rgba(10, 22, 40, 0.95);
+            border-right: 2px solid rgba(255, 165, 0, 0.3);
+            display: flex;
+            flex-direction: column;
+            flex-shrink: 0;
+            padding-top: 15px;
+            padding-bottom: 20px;
+        }
+
+        .sidebar-menu {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .sidebar-category {
+            padding: 16px 20px 8px;
+            font-size: 11px;
+            font-weight: 700;
+            color: #ffa500;
+            text-transform: uppercase;
+            letter-spacing: 0.8px;
+        }
+
+        .sidebar-item {
+            padding: 12px 20px 12px 28px;
+            color: #aaa;
+            font-size: 14px;
+            font-weight: 500;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            transition: all 0.2s ease;
+            border-left: 4px solid transparent;
+            text-decoration: none;
+            background: none;
+            border-right: none;
+            border-top: none;
+            border-bottom: none;
+            width: 100%;
+            text-align: left;
+            font-family: inherit;
+        }
+
+        .sidebar-item:hover {
+            color: #ffa500;
+            background: rgba(255, 165, 0, 0.08);
+        }
+
+        .sidebar-item.active {
+            color: #ffa500;
+            background: rgba(255, 165, 0, 0.15);
+            border-left-color: #ffa500;
+            font-weight: 700;
+        }
+
+        .sidebar-item.primary-btn {
+            color: #ffffff;
+            background: linear-gradient(135deg, rgba(255, 107, 53, 0.3), rgba(255, 165, 0, 0.3));
+            border-left-color: #ff6b35;
+            font-weight: 700;
+            margin-top: 5px;
+        }
+
+        .sidebar-item.primary-btn:hover {
+            background: linear-gradient(135deg, rgba(255, 107, 53, 0.5), rgba(255, 165, 0, 0.5));
+            color: #ffffff;
+        }
+
+        /* ===== ÁREA DE CONTEÚDO PRINCIPAL ===== */
+        .main-content {
+            flex: 1;
+            padding: 25px;
+            overflow-y: auto;
+        }
+
+        .container {
+            max-width: 1900px;
+            margin: 0 auto;
+        }
+
+        /* ===== FILTROS ===== */
+        .filters-section {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 18px;
+            margin-bottom: 25px;
+        }
+
+        .filter-item label {
+            display: block;
+            font-size: 11px;
+            font-weight: 700;
+            color: #ffa500;
+            margin-bottom: 10px;
+            text-transform: uppercase;
+        }
+
+        .filter-item select,
+        .filter-item input {
+            width: 100%;
+            padding: 12px 14px;
+            background: rgba(255, 165, 0, 0.08);
+            border: 2px solid rgba(255, 165, 0, 0.3);
+            border-radius: 8px;
+            color: #fff;
+            font-size: 13px;
+        }
+
+        .filter-item select option {
+            background: #0a1628;
+            color: #fff;
+        }
+
+        /* ===== ESTATÍSTICAS ===== */
+        .stats-section {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+            gap: 15px;
+            margin-bottom: 25px;
+        }
+
+        .stat-card {
+            background: linear-gradient(135deg, rgba(255, 165, 0, 0.15), rgba(255, 165, 0, 0.05));
+            border: 2px solid rgba(255, 165, 0, 0.3);
+            border-radius: 12px;
+            padding: 25px;
+            text-align: center;
+            transition: all 0.3s;
+            cursor: pointer;
+        }
+
+        .stat-card:hover {
+            border-color: rgba(255, 165, 0, 0.6);
+            transform: translateY(-3px);
+            box-shadow: 0 5px 15px rgba(255, 165, 0, 0.2);
+        }
+
+        .stat-icon { font-size: 32px; margin-bottom: 10px; }
+        .stat-label { font-size: 11px; color: #aaa; margin-bottom: 8px; text-transform: uppercase; }
+        .stat-number { font-size: 36px; font-weight: 700; color: #ffa500; }
+        .stat-card.warning .stat-number { color: #ff6464; }
+        .stat-card.success .stat-number { color: #00c864; }
+
+        /* ===== TABELA ===== */
+        .table-wrapper {
+            background: rgba(255, 255, 255, 0.05);
+            border: 2px solid rgba(255, 165, 0, 0.2);
+            border-radius: 12px;
+            overflow: auto;
+            max-height: 65vh;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        th {
+            position: sticky;
+            top: 0;
+            z-index: 2;
+            padding: 16px 12px;
+            text-align: left;
+            font-size: 11px;
+            font-weight: 700;
+            color: #ffa500;
+            text-transform: uppercase;
+            background: #16283f;
+            border-bottom: 2px solid rgba(255, 165, 0, 0.3);
+        }
+
+        td {
+            padding: 13px 12px;
+            border-bottom: 1px solid rgba(255, 165, 0, 0.08);
+            font-size: 13px;
+        }
+
+        tbody tr:hover { background: rgba(255, 165, 0, 0.1); }
+
+        /* BADGES */
+        .badge {
+            display: inline-block;
+            padding: 6px 12px;
+            border-radius: 5px;
+            font-size: 10px;
+            font-weight: 700;
+            text-transform: uppercase;
+            border: 1px solid;
+        }
+
+        .badge-aberto { background: rgba(0, 162, 255, 0.2); color: #00a2ff; border-color: #00a2ff; }
+        .badge-andamento { background: rgba(255, 153, 0, 0.2); color: #ff9900; border-color: #ff9900; }
+        .badge-concluido { background: rgba(0, 200, 100, 0.2); color: #00c864; border-color: #00c864; }
+
+        .badge-alta { background: rgba(255, 77, 77, 0.25); color: #ff4d4d; border-color: #ff4d4d; }
+        .badge-media { background: rgba(255, 204, 0, 0.25); color: #ffcc00; border-color: #ffcc00; }
+        .badge-baixa { background: rgba(0, 200, 100, 0.25); color: #00c864; border-color: #00c864; }
+
+        .sla-ok { background: rgba(0, 200, 100, 0.2); color: #00c864; border-color: #00c864; }
+        .sla-vencido { background: rgba(255, 77, 77, 0.25); color: #ff4d4d; border-color: #ff4d4d; }
+
+        .tab-content { display: none; }
+        .tab-content.active { display: block; }
+        .empty-state { text-align: center; padding: 40px 20px; color: #aaa; }
+
+        .btn-inline {
+            padding: 11px 20px;
+            background: rgba(255, 165, 0, 0.15);
+            border: 2px solid rgba(255, 165, 0, 0.5);
+            border-radius: 8px;
+            color: #ffa500;
+            font-weight: 600;
+            cursor: pointer;
+            font-size: 12px;
+            transition: all 0.3s;
+        }
+
+        .btn-inline:hover {
+            background: rgba(255, 165, 0, 0.25);
+            border-color: #ffa500;
+        }
+
+        .btn-inline.primary {
+            background: linear-gradient(135deg, #ff6b35, #ffa500);
+            border-color: #ff6b35;
+            color: #fff;
+        }
+
+        .descricao-box {
+            width: 100%;
+            padding: 14px 16px;
+            background: rgba(5, 12, 22, 0.8);
+            border: 2px solid rgba(255, 165, 0, 0.4);
+            border-radius: 10px;
+            color: #e0e6ed;
+            font-family: inherit;
+            font-size: 14px;
+            line-height: 1.6;
+            min-height: 140px;
+            max-height: 300px;
+            resize: vertical;
+            outline: none;
+            box-shadow: inset 0 2px 8px rgba(0, 0, 0, 0.5);
+        }
+
+        /* ESTILOS DOS GRÁFICOS */
+        .graficos-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+            gap: 20px;
+        }
+
+        .chart-card {
+            background: rgba(255, 255, 255, 0.05);
+            border: 2px solid rgba(255, 165, 0, 0.2);
+            border-radius: 12px;
+            padding: 20px;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+            text-align: center;
+        }
+
+        .chart-card h3 {
+            color: #ffa500;
+            margin-bottom: 15px;
+            font-size: 16px;
+        }
+
+        @media (max-width: 900px) {
+            .app-layout { flex-direction: column; }
+            .sidebar { width: 100%; }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- OVERLAY DE LOGIN COM SENHA -->
+    <div id="loginOverlay" style="display:flex; position:fixed; inset:0; z-index:9999; background:rgba(10, 22, 40, 0.98); align-items:center; justify-content:center; padding:20px;">
+        <form onsubmit="fazerLogin(event)" style="background:#16283f; border:2px solid rgba(255, 165, 0, 0.5); border-radius:16px; padding:40px; max-width:400px; width:100%; text-align:center; box-shadow:0 20px 50px rgba(0,0,0,0.8);">
+            <h2 style="margin:0 0 10px; color:#fff;">Controle de Chamados</h2>
+            <p style="margin:0 0 20px; color:#ffa500; font-size:12px; font-weight:bold;">🔒 AUTENTICAÇÃO REQUERIDA</p>
+            <input type="password" id="loginSenha" placeholder="Digite a senha" required style="width:100%; padding:14px; background:rgba(255,165,0,0.1); border:2px solid rgba(255,165,0,0.4); border-radius:8px; color:#fff; margin-bottom:16px; font-size:14px; outline:none;">
+            <button type="submit" style="width:100%; padding:14px; font-weight:bold; color:#fff; background:linear-gradient(135deg, #ff6b35, #ffa500); border:none; border-radius:8px; cursor:pointer; font-size:14px; text-transform:uppercase;">Entrar</button>
+            <div id="loginErro" style="color:#ff6464; font-size:13px; margin-top:14px; font-weight:bold;"></div>
+        </form>
+    </div>
+
+    <!-- HEADER TOPBAR -->
+    <header class="topbar">
+        <div class="topbar-left">
+            <img src="logo-UNIFEB.png" alt="UNIFEB" class="topbar-logo" onerror="this.style.display='none'">
+            <div class="topbar-title">
+                <h1>Controle de Chamados</h1>
+                <p>🚀 SISTEMA DE GERENCIAMENTO - SHAREPOINT</p>
+            </div>
+        </div>
+
+        <div class="topbar-right">
+            <div class="status-badge" id="syncStatus">🟢 Sincronizado</div>
+            <div class="user-box">
+                <div class="user-info">
+                    <span>👤</span>
+                    <span id="usuarioNome">Carla (Admin)</span>
+                </div>
+                <button class="btn-logout" onclick="sairDashboard()">Sair</button>
+            </div>
+        </div>
+    </header>
+
+    <div class="app-layout">
+        <!-- SIDEBAR -->
+        <aside class="sidebar">
+            <nav class="sidebar-menu">
+                <div class="sidebar-category">📁 CATEGORIAS</div>
+                <a class="sidebar-item active" onclick="mostrarAba('chamados', this)">📋 Detalhados</a>
+                <a class="sidebar-item" onclick="mostrarAba('viaemail', this)">📧 E-mail</a>
+                <a class="sidebar-item" onclick="mostrarAba('ti', this)">💻 TI</a>
+                <a class="sidebar-item" onclick="mostrarAba('naem', this)">🏢 NAEM</a>
+                <a class="sidebar-item" onclick="mostrarAba('manutencao', this)">🔧 Manutenção</a>
+
+                <div class="sidebar-category" style="margin-top: 15px;">📊 VISUALIZAR</div>
+                <a class="sidebar-item" onclick="mostrarAbaConcluidos(this)">✅ Concluídos</a>
+                <a class="sidebar-item" onclick="mostrarAba('graficos', this)">📊 Gráficos</a>
+                <a class="sidebar-item" onclick="mostrarAba('satisfacao', this)">⭐ Satisfação</a>
+
+                <!-- BOTÕES NA LATERAL -->
+                <div class="sidebar-category" style="margin-top: 15px;">⚙️ OPÇÕES</div>
+                <button class="sidebar-item primary-btn" onclick="novoChamado()">➕ Novo Chamado</button>
+                <button class="sidebar-item" onclick="sincronizar()">🔄 Sincronizar</button>
+                <button class="sidebar-item" onclick="limparCache()">🗑️ Limpar Cache</button>
+                <button class="sidebar-item" onclick="exportar()">📥 Exportar</button>
+                <button class="sidebar-item" onclick="imprimir()">🖨️ Imprimir</button>
+            </nav>
+        </aside>
+
+        <!-- MAIN CONTENT -->
+        <main class="main-content">
+            <div class="container">
+                
+                <!-- CARDS -->
+                <div class="stats-section">
+                    <div class="stat-card" id="cardAbertos" onclick="filtrarRapido('Aberto')">
+                        <div class="stat-icon">📂</div>
+                        <div class="stat-label">Abertos</div>
+                        <div class="stat-number" id="quickAbertos">0</div>
+                    </div>
+                    <div class="stat-card" id="cardAndamento" onclick="filtrarRapido('Em andamento')">
+                        <div class="stat-icon">⏳</div>
+                        <div class="stat-label">Em Andamento</div>
+                        <div class="stat-number" id="quickAndamento">0</div>
+                    </div>
+                    <div class="stat-card success" id="cardConcluidos" onclick="filtrarRapido('Concluído')">
+                        <div class="stat-icon">✅</div>
+                        <div class="stat-label">Concluídos</div>
+                        <div class="stat-number" id="quickConcluidos">0</div>
+                    </div>
+                    <div class="stat-card warning" id="cardVencidos" onclick="filtrarRapido('__vencidos__')">
+                        <div class="stat-icon">⏰</div>
+                        <div class="stat-label">Vencidos (SLA)</div>
+                        <div class="stat-number" id="quickVencidos">0</div>
+                    </div>
+                </div>
+
+                <!-- FILTROS -->
+                <div class="filters-section">
+                    <div class="filter-item">
+                        <label>Status</label>
+                        <select id="filterStatus" onchange="FILTRO_RAPIDO = null; filtrar()">
+                            <option value="">-- Todos os Ativos --</option>
+                            <option value="Aberto">Aberto</option>
+                            <option value="Em andamento">Em andamento</option>
+                            <option value="Concluído">Concluído</option>
+                        </select>
+                    </div>
+                    <div class="filter-item">
+                        <label>Prioridade</label>
+                        <select id="filterPrioridade" onchange="filtrar()">
+                            <option value="">-- Todas as Prioridades --</option>
+                            <option value="Alta">Alta</option>
+                            <option value="Média">Média</option>
+                            <option value="Baixa">Baixa</option>
+                        </select>
+                    </div>
+                    <div class="filter-item">
+                        <label>Buscar</label>
+                        <input type="text" id="filterBusca" placeholder="ID, Título, Solicitante..." onkeyup="filtrar()">
+                    </div>
+                </div>
+
+                <!-- TABELA PRINCIPAL (DETALHADOS) -->
+                <div id="chamados" class="tab-content active">
+                    <div class="table-wrapper">
+                        <table id="tabela">
+                            <thead>
+                                <tr>
+                                    <th style="width:36px;"><input type="checkbox" class="checkTodos"></th>
+                                    <th>ID</th>
+                                    <th>Título</th>
+                                    <th>Solicitante</th>
+                                    <th>Prioridade</th>
+                                    <th>Status</th>
+                                    <th>Setor/Local</th>
+                                    <th>Abertura</th>
+                                    <th>SLA</th>
+                                </tr>
+                            </thead>
+                            <tbody id="tbody">
+                                <tr><td colspan="9" class="empty-state">Carregando chamados...</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- ABAS DE CATEGORIAS -->
+                <div id="viaemail" class="tab-content"><div class="table-wrapper"><table><thead><tr><th style="width:36px;"><input type="checkbox" class="checkTodos"></th><th>ID</th><th>Título</th><th>Solicitante</th><th>Prioridade</th><th>Status</th><th>Setor/Local</th><th>Abertura</th><th>SLA</th></tr></thead><tbody id="emailBody"></tbody></table></div></div>
+                <div id="ti" class="tab-content"><div class="table-wrapper"><table><thead><tr><th style="width:36px;"><input type="checkbox" class="checkTodos"></th><th>ID</th><th>Título</th><th>Solicitante</th><th>Prioridade</th><th>Status</th><th>Setor/Local</th><th>Abertura</th><th>SLA</th></tr></thead><tbody id="tiBody"></tbody></table></div></div>
+                <div id="naem" class="tab-content"><div class="table-wrapper"><table><thead><tr><th style="width:36px;"><input type="checkbox" class="checkTodos"></th><th>ID</th><th>Título</th><th>Solicitante</th><th>Prioridade</th><th>Status</th><th>Setor/Local</th><th>Abertura</th><th>SLA</th></tr></thead><tbody id="naemBody"></tbody></table></div></div>
+                <div id="manutencao" class="tab-content"><div class="table-wrapper"><table><thead><tr><th style="width:36px;"><input type="checkbox" class="checkTodos"></th><th>ID</th><th>Título</th><th>Solicitante</th><th>Prioridade</th><th>Status</th><th>Setor/Local</th><th>Abertura</th><th>SLA</th></tr></thead><tbody id="manutencaoBody"></tbody></table></div></div>
+
+                <!-- ABA GRÁFICOS -->
+                <div id="graficos" class="tab-content">
+                    <div class="graficos-grid">
+                        <div class="chart-card">
+                            <h3>📊 Por Status</h3>
+                            <canvas id="graficoStatus"></canvas>
+                        </div>
+                        <div class="chart-card">
+                            <h3>⚡ Por Prioridade</h3>
+                            <canvas id="graficoPrioridade"></canvas>
+                        </div>
+                        <div class="chart-card">
+                            <h3>🏢 Por Setor</h3>
+                            <canvas id="graficoSetor"></canvas>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- ABA SATISFAÇÃO -->
+                <div id="satisfacao" class="tab-content">
+                    <div class="table-wrapper">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Nº Chamado</th>
+                                    <th>Avaliação</th>
+                                    <th>Comentário</th>
+                                    <th>Data</th>
+                                </tr>
+                            </thead>
+                            <tbody id="tbodySatisfacao">
+                                <tr><td colspan="4" class="empty-state">Carregando respostas...</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+            </div>
+        </main>
+    </div>
+
+    <!-- MODAL FORMULÁRIO -->
+    <div id="modalFormulario" style="position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0, 0, 0, 0.85); z-index: 100; padding: 20px; display: none; flex-direction: column; justify-content: center; align-items: center;">
+        <div style="background: linear-gradient(135deg, #0a1628 0%, #1a2f4d 100%); border: 2px solid rgba(255, 165, 0, 0.3); border-radius: 16px; padding: 30px; width: 100%; max-width: 650px; max-height: 90vh; overflow-y: auto;">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; padding-bottom: 15px; border-bottom: 2px solid rgba(255, 165, 0, 0.2);">
+                <h2 id="modalTitulo" style="font-size: 22px; margin: 0; color: #fff;">✏️ Editar Chamado</h2>
+                <button onclick="fecharFormulario()" style="background: none; border: none; color: #aaa; font-size: 28px; cursor: pointer;">✕</button>
+            </div>
+            <form id="formChamado" onsubmit="salvarChamado(event)" style="display: flex; flex-direction: column; gap: 16px;">
+                <div>
+                    <label style="display: block; font-size: 11px; font-weight: 700; color: #ffa500; margin-bottom: 6px; text-transform: uppercase;">TÍTULO *</label>
+                    <input type="text" id="titulo" required style="width: 100%; padding: 12px; background: rgba(255, 165, 0, 0.08); border: 2px solid rgba(255, 165, 0, 0.3); border-radius: 8px; color: #fff;">
+                </div>
+                <div>
+                    <label style="display: block; font-size: 11px; font-weight: 700; color: #ffa500; margin-bottom: 6px; text-transform: uppercase;">DESCRIÇÃO *</label>
+                    <textarea id="descricao" required class="descricao-box" placeholder="Escreva a descrição do chamado..."></textarea>
+                </div>
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 15px;">
+                    <div>
+                        <label style="display: block; font-size: 11px; font-weight: 700; color: #ffa500; margin-bottom: 6px; text-transform: uppercase;">SOLICITANTE *</label>
+                        <input type="text" id="solicitante" required style="width: 100%; padding: 12px; background: rgba(255, 165, 0, 0.08); border: 2px solid rgba(255, 165, 0, 0.3); border-radius: 8px; color: #fff;">
+                    </div>
+                    <div>
+                        <label style="display: block; font-size: 11px; font-weight: 700; color: #ffa500; margin-bottom: 6px; text-transform: uppercase;">EMAIL *</label>
+                        <input type="email" id="email" required style="width: 100%; padding: 12px; background: rgba(255, 165, 0, 0.08); border: 2px solid rgba(255, 165, 0, 0.3); border-radius: 8px; color: #fff;">
+                    </div>
+                </div>
+
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 15px;">
+                    <div>
+                        <label style="display: block; font-size: 11px; font-weight: 700; color: #ffa500; margin-bottom: 6px; text-transform: uppercase;">LOCAL / PRÉDIO (SETOR) *</label>
+                        <select id="setor" required onchange="carregarSubLocais()" style="width: 100%; padding: 12px; background: #1a2f4d; border: 2px solid rgba(255, 165, 0, 0.3); border-radius: 8px; color: #fff;">
+                            <option value="">Selecione o local...</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label style="display: block; font-size: 11px; font-weight: 700; color: #ffa500; margin-bottom: 6px; text-transform: uppercase;">SALA / SUB-LOCAL *</label>
+                        <select id="sublocal" required style="width: 100%; padding: 12px; background: #1a2f4d; border: 2px solid rgba(255, 165, 0, 0.3); border-radius: 8px; color: #fff;">
+                            <option value="">Selecione primeiro o local...</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 15px;">
+                    <div>
+                        <label style="display: block; font-size: 11px; font-weight: 700; color: #ffa500; margin-bottom: 6px; text-transform: uppercase;">PRIORIDADE *</label>
+                        <select id="prioridade" required style="width: 100%; padding: 12px; background: #1a2f4d; border: 2px solid rgba(255, 165, 0, 0.3); border-radius: 8px; color: #fff;">
+                            <option value="Alta">Alta</option>
+                            <option value="Média" selected>Média</option>
+                            <option value="Baixa">Baixa</option>
+                        </select>
+                    </div>
+                    <div id="statusEditar" style="display: none;">
+                        <label style="display: block; font-size: 11px; font-weight: 700; color: #ffa500; margin-bottom: 6px; text-transform: uppercase;">STATUS</label>
+                        <select id="status" style="width: 100%; padding: 12px; background: #1a2f4d; border: 2px solid rgba(255, 165, 0, 0.3); border-radius: 8px; color: #fff;">
+                            <option value="Aberto">Aberto</option>
+                            <option value="Em andamento">Em andamento</option>
+                            <option value="Concluído">Concluído</option>
+                        </select>
+                    </div>
+                </div>
+                <div style="display: flex; gap: 10px; margin-top: 15px;">
+                    <button type="submit" id="btnSubmit" class="btn-inline primary" style="flex:2; justify-content:center;">Guardar Alterações</button>
+                    <button type="button" onclick="fecharFormulario()" class="btn-inline" style="flex:1; justify-content:center;">Cancelar</button>
+                    <button type="button" id="btnDeletar" style="display: none; background: rgba(255,100,100,0.2); border: 2px solid #ff6464; color: #ff6464; border-radius:8px; padding: 10px; cursor:pointer;" onclick="deletarChamadoAtual()">🗑️ Excluir</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        const BACKEND_URL = 'https://unifeb-backend.onrender.com';
+
+        let DASHBOARD_TOKEN = sessionStorage.getItem('unifeb_dashboard_token') || null;
+        let PAPEL_USUARIO = sessionStorage.getItem('unifeb_dashboard_papel') || null;
+        let ABA_ATUAL = 'chamados';
+        let SATISFACAO_CARREGADA = false;
+
+        let chartStatusInstance = null;
+        let chartPrioridadeInstance = null;
+        let chartSetorInstance = null;
+
+        const OPCOES_LOCAIS = {
+            'Laboratórios de Informática': ['Lab 3', 'Lab 4', 'Lab 5', 'Lab 6', 'OUTROS'],
+            'João Monteiro de Barros Filho': ['A1', 'A2', 'A3', 'B1', 'B2', 'B3', 'B4', 'B5', 'B6', 'B7', 'B8', 'B9', 'B10', 'B11', 'B12', 'B13', 'B14', 'B15', 'C1', 'C2', 'C3', 'C4', 'C5', 'C6', 'C7', 'C8', 'C9', 'C10', 'C11', 'C12', 'C13', 'C14', 'C15', 'C16', 'C17', 'C18', 'OUTROS'],
+            'Biblioteca': ['Acervo', 'Sala 1', 'Sala 2', 'OUTROS'],
+            'Núcleo de Ensino a Distância (NEAD)': ['NEAD 01', 'NEAD 02', 'NEAD 03', 'NEAD 04', 'OUTROS'],
+            'Sala de Metodologia Ativa (Pós)': ['Sala 01', 'Sala 02', 'Sala Completa', 'OUTROS'],
+            'Elvira Parada': ['1', '2', '3', '4', '5', '6', '7', '8', '9', 'OUTROS'],
+            'Lauro Kfouri': ['1', '2', '3', '4', '5', '6', 'OUTROS'],
+            'Laranjão': ['1', '2', '3', '4', '5', '6', 'OUTROS'],
+            'Rael Vidal': ['1', '2', '3', '4', '5', '6', '7', '8', '9', '10', 'OUTROS'],
+            'Núcleo de Prática Jurídica': ['1', '2', '3', '4', '5', '6', '7', '8', '9', '10', '11', '12', '13', 'OUTROS'],
+            'Marcelo Ramos': ['01', '03', '05', '06', '07', '08', '09', '10', '11', 'OUTROS'],
+            'Teatro Jorge Andrade': ['Auditório', 'OUTROS'],
+            'Tribunal do Júri': ['Auditório', 'OUTROS'],
+            'Almoxarifado': ['Geral', 'OUTROS'],
+            'Coordenação de Professores': ['Geral', 'OUTROS'],
+            'Clínica Odontológica': ['Recepção', 'Atendimento', 'OUTROS'],
+            'Colégio FEB': ['Secretaria', 'Salas', 'OUTROS'],
+            'Departamento de Tecnologia': ['Suporte', 'Infraestrutura', 'OUTROS'],
+            'Matrícula': ['Atendimento', 'OUTROS'],
+            'Coordenação Laboratórios': ['Geral', 'OUTROS'],
+            'Manutenção': ['Oficina', 'Geral', 'OUTROS'],
+            'Comissão Própria de Avaliação (CPA)': ['Geral', 'OUTROS'],
+            'NEU': ['Geral', 'OUTROS'],
+            'Marketing': ['Geral', 'OUTROS'],
+            'NAPE': ['Geral', 'OUTROS'],
+            'Atendimento Financeiro': ['Atendimento', 'OUTROS'],
+            'PRADM': ['Geral', 'OUTROS'],
+            'Departamento Jurídico': ['Geral', 'OUTROS'],
+            'Pró Aluno': ['Atendimento', 'OUTROS'],
+            'Reitoria': ['Geral', 'OUTROS'],
+            'RH': ['Atendimento', 'OUTROS'],
+            'Secretaria': ['Atendimento', 'OUTROS'],
+            'Conselho Curador': ['Geral', 'OUTROS'],
+            'Clínica Medicina Veterinária': ['Recepção', 'Atendimento', 'OUTROS'],
+            'Sala Atendimento Professor': ['Geral', 'OUTROS'],
+            'Cartório - Núcleo Práticas Jurídicas': ['Atendimento', 'OUTROS'],
+            'Sala dos Professores': ['Geral', 'OUTROS'],
+            'Ouvidoria': ['Atendimento', 'OUTROS'],
+            'Núcleo de Sustentabilidade': ['Geral', 'OUTROS'],
+            'Clínica de Fisioterapia': ['Recepção', 'Atendimento', 'OUTROS'],
+            'NAC': ['Geral', 'OUTROS'],
+            'Sala Professores de Contrato': ['Geral', 'OUTROS']
+        };
+
+        function popularSelectLocais() {
+            const select = document.getElementById('setor');
+            select.innerHTML = '<option value="">Selecione o local...</option>';
+            Object.keys(OPCOES_LOCAIS).forEach(local => {
+                const opt = document.createElement('option');
+                opt.value = local;
+                opt.textContent = local;
+                select.appendChild(opt);
+            });
+        }
+
+        function carregarSubLocais(sublocalSelecionado = null) {
+            const localSelecionado = document.getElementById('setor').value;
+            const selectSub = document.getElementById('sublocal');
+            selectSub.innerHTML = '';
+
+            if (!localSelecionado || !OPCOES_LOCAIS[localSelecionado]) {
+                selectSub.innerHTML = '<option value="">Selecione primeiro o local...</option>';
+                return;
+            }
+
+            OPCOES_LOCAIS[localSelecionado].forEach(sub => {
+                const opt = document.createElement('option');
+                opt.value = sub;
+                opt.textContent = sub;
+                selectSub.appendChild(opt);
+            });
+
+            if (sublocalSelecionado) {
+                selectSub.value = sublocalSelecionado;
+            }
+        }
+
+        // Escapa texto vindo do SharePoint antes de inserir no HTML (evita injeção de script)
+        function esc(v) {
+            return String(v ?? '').replace(/[&<>"'`]/g, ch => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;','`':'&#96;'}[ch]));
+        }
+
+        // Remove HTML com DOMParser (não executa scripts nem carrega imagens)
+        function limparHTML(texto) {
+            if (!texto) return '';
+            const doc = new DOMParser().parseFromString(String(texto), 'text/html');
+            return (doc.body.textContent || '').replace(/\s+/g, ' ').trim();
+        }
+
+        function obterBadgeStatus(status) {
+            const st = (status || 'Aberto').toString().toLowerCase();
+            if (st.includes('conclu')) return `<span class="badge badge-concluido">Concluído</span>`;
+            if (st.includes('andamento')) return `<span class="badge badge-andamento">Em andamento</span>`;
+            return `<span class="badge badge-aberto">Aberto</span>`;
+        }
+
+        function obterBadgePrioridade(prioridade) {
+            const pr = (prioridade || 'Média').toString().toLowerCase();
+            if (pr.includes('alta')) return `<span class="badge badge-alta">Alta</span>`;
+            if (pr.includes('baix')) return `<span class="badge badge-baixa">Baixa</span>`;
+            return `<span class="badge badge-media">Média</span>`;
+        }
+
+        function mostrarLogin(msg) {
+            document.getElementById('loginOverlay').style.display = 'flex';
+            if(msg) document.getElementById('loginErro').textContent = msg;
+        }
+
+        function esconderLogin() { 
+            document.getElementById('loginOverlay').style.display = 'none'; 
+        }
+
+        async function fazerLogin(e) {
+            e.preventDefault();
+            const senha = document.getElementById('loginSenha').value;
+            try {
+                const res = await fetch(`${BACKEND_URL}/api/login`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ senha })
+                });
+                const data = await res.json();
+                if (res.ok && data.token) {
+                    DASHBOARD_TOKEN = data.token;
+                    PAPEL_USUARIO = data.papel || 'admin';
+                    sessionStorage.setItem('unifeb_dashboard_token', DASHBOARD_TOKEN);
+                    sessionStorage.setItem('unifeb_dashboard_papel', PAPEL_USUARIO);
+                    esconderLogin();
+                    iniciarDashboard();
+                } else {
+                    mostrarLogin(data.mensagem || 'Senha incorreta');
+                }
+            } catch (err) {
+                mostrarLogin('Erro ao conectar com servidor');
+            }
+        }
+
+        function sairDashboard() {
+            sessionStorage.clear();
+            mostrarLogin();
+        }
+
+        async function authFetch(url, options = {}) {
+            options.headers = Object.assign({}, options.headers || {}, { 'Authorization': `Bearer ${DASHBOARD_TOKEN}` });
+            const res = await fetch(url, options);
+            if (res.status === 401) {
+                sairDashboard();
+                throw new Error('Não autorizado');
+            }
+            return res;
+        }
+
+        function iniciarDashboard() {
+            popularSelectLocais();
+            carregarDados();
+            setInterval(carregarDados, 15000); // 15 segundos para evitar requisições em excesso
+        }
+
+        let CHAMADOS = [];
+        let CHAMADOS_FILTRADOS = [];
+        let EDICAO_ID = null;
+        let FILTRO_RAPIDO = null;
+
+        const PRAZOS_SLA = { 'Baixa': 24, 'Média': 8, 'Alta': 2 };
+
+        function calcularSLA(dataAbertura, prioridade, status) {
+            const st = (status || '').toLowerCase();
+            if (st.includes('conclu')) {
+                return { slaVencido: false, slaAberto: '✅ CONCLUÍDO', slaAtraso: 'Concluído' };
+            }
+            const decorrido = (new Date() - new Date(dataAbertura)) / (1000 * 60 * 60);
+            const prazo = PRAZOS_SLA[prioridade] || 8;
+            const vencido = decorrido > prazo;
+            return {
+                slaVencido: vencido,
+                slaAberto: `${Math.floor(decorrido)}h`,
+                slaAtraso: vencido ? `🔴 ATRASADO ${Math.round(decorrido - prazo)}h` : 'No prazo'
+            };
+        }
+
+        async function carregarDados() {
+            try {
+                const res = await authFetch(`${BACKEND_URL}/api/chamados`);
+                const dados = await res.json();
+                
+                const novosChamados = (Array.isArray(dados) ? dados : dados.chamados || []).map(c => {
+                    const sla = calcularSLA(c.dataAbertura || c.data, c.prioridade, c.status);
+                    return { 
+                        ...c, 
+                        ...sla, 
+                        data: c.dataAbertura || c.data, 
+                        setorAtendimento: c.setor || c.setorAtendimento || 'Geral',
+                        origem: c.origem || (c.email ? 'E-mail' : 'QR Code')
+                    };
+                });
+
+                novosChamados.sort((a, b) => new Date(b.data) - new Date(a.data));
+
+                // Evita redesenhar se os dados não mudaram (o SLA é recalculado a cada ciclo, então muda com o tempo)
+                document.getElementById('syncStatus').textContent = '🟢 Sincronizado · ' + new Date().toLocaleTimeString('pt-BR', {hour:'2-digit', minute:'2-digit'});
+                if (JSON.stringify(CHAMADOS) === JSON.stringify(novosChamados)) return;
+
+                CHAMADOS = novosChamados;
+
+                atualizarCardsResumo();
+                
+                if (ABA_ATUAL === 'manutencao') renderizarAbaSetor('Manutenção Predial', 'manutencaoBody');
+                else if (ABA_ATUAL === 'naem') renderizarAbaSetor('Multimídia (NAEM)', 'naemBody');
+                else if (ABA_ATUAL === 'ti') renderizarAbaSetor('TI / Internet', 'tiBody');
+                else if (ABA_ATUAL === 'viaemail') renderizarEmail();
+                else if (ABA_ATUAL === 'chamados') filtrar();
+
+            } catch (e) {
+                document.getElementById('syncStatus').textContent = '🔴 Sem conexão · tentando de novo (últimos dados mantidos)';
+            }
+        }
+
+        function mostrarAba(abaName, el) {
+            ABA_ATUAL = abaName;
+            document.querySelectorAll('.tab-content').forEach(t => t.classList.remove('active'));
+            document.querySelectorAll('.sidebar-item').forEach(i => i.classList.remove('active'));
+
+            const target = document.getElementById(abaName);
+            if (target) target.classList.add('active');
+            if (el && el.classList.contains('sidebar-item')) el.classList.add('active');
+
+            if (abaName === 'chamados') {
+                document.getElementById('filterStatus').value = '';
+                filtrar();
+            } else if (abaName === 'manutencao') {
+                renderizarAbaSetor('Manutenção Predial', 'manutencaoBody');
+            } else if (abaName === 'naem') {
+                renderizarAbaSetor('Multimídia (NAEM)', 'naemBody');
+            } else if (abaName === 'ti') {
+                renderizarAbaSetor('TI / Internet', 'tiBody');
+            } else if (abaName === 'viaemail') {
+                renderizarEmail();
+            } else if (abaName === 'graficos') {
+                renderizarGraficos();
+            } else if (abaName === 'satisfacao') {
+                if (!SATISFACAO_CARREGADA) renderizarSatisfacao();
+            }
+        }
+
+        function mostrarAbaConcluidos(el) {
+            mostrarAba('chamados', el);
+            document.getElementById('filterStatus').value = 'Concluído';
+            filtrar();
+        }
+
+        function renderizarGraficos() {
+            const abertos = CHAMADOS.filter(c => (c.status || '').toLowerCase() === 'aberto').length;
+            const andamento = CHAMADOS.filter(c => (c.status || '').toLowerCase().includes('andamento')).length;
+            const concluidos = CHAMADOS.filter(c => (c.status || '').toLowerCase().includes('conclu')).length;
+
+            const alta = CHAMADOS.filter(c => (c.prioridade || '').toLowerCase().includes('alta')).length;
+            const media = CHAMADOS.filter(c => (c.prioridade || '').toLowerCase().includes('méd') || (c.prioridade || '').toLowerCase().includes('med')).length;
+            const baixa = CHAMADOS.filter(c => (c.prioridade || '').toLowerCase().includes('baix')).length;
+
+            const setores = {};
+            CHAMADOS.forEach(c => {
+                const s = c.setorAtendimento || 'Geral';
+                setores[s] = (setores[s] || 0) + 1;
+            });
+
+            if (chartStatusInstance) chartStatusInstance.destroy();
+            chartStatusInstance = new Chart(document.getElementById('graficoStatus'), {
+                type: 'doughnut',
+                data: {
+                    labels: ['Aberto', 'Em andamento', 'Concluído'],
+                    datasets: [{
+                        data: [abertos, andamento, concluidos],
+                        backgroundColor: ['#00a2ff', '#ff9900', '#00c864']
+                    }]
+                },
+                options: { plugins: { legend: { labels: { color: '#fff' } } } }
+            });
+
+            if (chartPrioridadeInstance) chartPrioridadeInstance.destroy();
+            chartPrioridadeInstance = new Chart(document.getElementById('graficoPrioridade'), {
+                type: 'bar',
+                data: {
+                    labels: ['Alta', 'Média', 'Baixa'],
+                    datasets: [{
+                        label: 'Quantidade',
+                        data: [alta, media, baixa],
+                        backgroundColor: ['#ff4d4d', '#ffcc00', '#00c864']
+                    }]
+                },
+                options: {
+                    scales: { y: { ticks: { color: '#fff' } }, x: { ticks: { color: '#fff' } } },
+                    plugins: { legend: { display: false } }
+                }
+            });
+
+            if (chartSetorInstance) chartSetorInstance.destroy();
+            chartSetorInstance = new Chart(document.getElementById('graficoSetor'), {
+                type: 'pie',
+                data: {
+                    labels: Object.keys(setores),
+                    datasets: [{
+                        data: Object.values(setores),
+                        backgroundColor: ['#ffa500', '#ff6b35', '#00a2ff', '#00c864', '#9966ff', '#ff6384']
+                    }]
+                },
+                options: { plugins: { legend: { labels: { color: '#fff' } } } }
+            });
+        }
+
+        async function renderizarSatisfacao() {
+            const tbody = document.getElementById('tbodySatisfacao');
+            tbody.innerHTML = `<tr><td colspan="4" class="empty-state">⏳ Carregando pesquisas de satisfação...</td></tr>`;
+
+            try {
+                const res = await authFetch(`${BACKEND_URL}/api/satisfacao`);
+                if (!res.ok) throw new Error('Erro na resposta do servidor');
+                
+                const dados = await res.json();
+                const avaliacoes = Array.isArray(dados) ? dados : (dados.satisfacao || []);
+
+                SATISFACAO_CARREGADA = true;
+
+                if (!avaliacoes.length) {
+                    tbody.innerHTML = `<tr><td colspan="4" class="empty-state">⭐ Nenhuma avaliação encontrada.</td></tr>`;
+                    return;
+                }
+
+                tbody.innerHTML = avaliacoes.map(a => {
+                    const numChamado = a.NumeroChamado || a.numeroChamado || a.Title || a.id || '-';
+                    const avaliacaoTexto = a.Avaliacao || a.avaliacao || 'Ótimo';
+                    const comentarioTexto = a.comentario || a.Comentario || '-';
+                    const dataFormatada = a.Created || a.data ? new Date(a.Created || a.data).toLocaleDateString('pt-BR') : '-';
+
+                    let estrelas = '⭐⭐⭐⭐⭐';
+                    const txt = String(avaliacaoTexto).toLowerCase();
+                    if (txt.includes('ruim') || txt.includes('péssimo')) estrelas = '⭐';
+                    else if (txt.includes('regular')) estrelas = '⭐⭐⭐';
+                    else if (txt.includes('bom')) estrelas = '⭐⭐⭐⭐';
+
+                    return `
+                        <tr>
+                            <td><strong>#${esc(numChamado)}</strong></td>
+                            <td>${estrelas} (${esc(avaliacaoTexto)})</td>
+                            <td>${esc(comentarioTexto)}</td>
+                            <td>${dataFormatada}</td>
+                        </tr>
+                    `;
+                }).join('');
+
+            } catch (err) {
+                tbody.innerHTML = `<tr><td colspan="4" class="empty-state">⚠️ Erro ao carregar pesquisas. Tente novamente mais tarde.</td></tr>`;
+            }
+        }
+
+        function gerarLinhasTabela(lista) {
+            const chamadosAtivos = lista.filter(c => !(c.status || '').toLowerCase().includes('conclu'));
+
+            if (!chamadosAtivos.length) {
+                return `<tr><td colspan="9" class="empty-state">📭 Nenhum chamado ativo encontrado nesta categoria</td></tr>`;
+            }
+
+            return chamadosAtivos.map(c => {
+                const ehConcluido = (c.status || '').toLowerCase().includes('conclu');
+                const badgeSLA = ehConcluido 
+                    ? `<span class="badge badge-concluido">✅ CONCLUÍDO</span>`
+                    : `<span class="badge ${c.slaVencido ? 'sla-vencido' : 'sla-ok'}">${c.slaVencido ? '🔴 VENCIDO' : '✅ OK'}</span>`;
+
+                return `
+                    <tr onclick="abrirFormularioEditar('${esc(c.id)}')">
+                        <td onclick="event.stopPropagation()"><input type="checkbox"></td>
+                        <td><strong>#${esc(c.id)}</strong></td>
+                        <td>${esc(c.titulo)}</td>
+                        <td>${esc(c.solicitante)}</td>
+                        <td>${obterBadgePrioridade(c.prioridade)}</td>
+                        <td>${obterBadgeStatus(c.status)}</td>
+                        <td>${esc(c.setorAtendimento)}${c.sublocal ? ' - ' + esc(c.sublocal) : ''}</td>
+                        <td>${c.data ? new Date(c.data).toLocaleDateString('pt-BR') : '-'}</td>
+                        <td>${badgeSLA}</td>
+                    </tr>
+                `;
+            }).join('');
+        }
+
+        function renderizarEmail() {
+            const body = document.getElementById('emailBody');
+            const dados = CHAMADOS.filter(c => c.origem === 'E-mail' || c.origem === 'email' || (c.email && c.origem !== 'QR Code'))
+                          .sort((a, b) => new Date(b.data) - new Date(a.data));
+            body.innerHTML = gerarLinhasTabela(dados);
+        }
+
+        function renderizarAbaSetor(setor, elementId) {
+            const body = document.getElementById(elementId);
+            const dados = CHAMADOS.filter(c => (c.setorAtendimento || '').toLowerCase().includes(setor.toLowerCase()))
+                          .sort((a, b) => new Date(b.data) - new Date(a.data));
+            body.innerHTML = gerarLinhasTabela(dados);
+        }
+
+        function filtrar() {
+            const status = document.getElementById('filterStatus').value;
+            const prioridade = document.getElementById('filterPrioridade').value;
+            const busca = document.getElementById('filterBusca').value.toLowerCase();
+
+            CHAMADOS_FILTRADOS = CHAMADOS.filter(c => {
+                let ok = true;
+                const statusChamado = (c.status || '').toLowerCase();
+
+                if (!status && FILTRO_RAPIDO !== 'Concluído') {
+                    if (statusChamado.includes('conclu')) ok = false;
+                } else if (status && c.status !== status) {
+                    ok = false;
+                }
+
+                if (prioridade && c.prioridade !== prioridade) ok = false;
+                if (FILTRO_RAPIDO === '__vencidos__' && (!c.slaVencido || statusChamado.includes('conclu'))) ok = false;
+                if (busca && !`${c.id} ${c.titulo} ${c.solicitante} ${c.setorAtendimento}`.toLowerCase().includes(busca)) ok = false;
+                return ok;
+            });
+            renderizar();
+        }
+
+        function renderizar() {
+            const tbody = document.getElementById('tbody');
+            if (!CHAMADOS_FILTRADOS.length) {
+                tbody.innerHTML = `<tr><td colspan="9" class="empty-state">📭 Nenhum chamado encontrado</td></tr>`;
+                return;
+            }
+
+            tbody.innerHTML = CHAMADOS_FILTRADOS.map(c => {
+                const ehConcluido = (c.status || '').toLowerCase().includes('conclu');
+                const badgeSLA = ehConcluido 
+                    ? `<span class="badge badge-concluido">✅ CONCLUÍDO</span>`
+                    : `<span class="badge ${c.slaVencido ? 'sla-vencido' : 'sla-ok'}">${c.slaVencido ? '🔴 VENCIDO' : '✅ OK'}</span>`;
+
+                return `
+                    <tr onclick="abrirFormularioEditar('${esc(c.id)}')">
+                        <td onclick="event.stopPropagation()"><input type="checkbox"></td>
+                        <td><strong>#${esc(c.id)}</strong></td>
+                        <td>${esc(c.titulo)}</td>
+                        <td>${esc(c.solicitante)}</td>
+                        <td>${obterBadgePrioridade(c.prioridade)}</td>
+                        <td>${obterBadgeStatus(c.status)}</td>
+                        <td>${esc(c.setorAtendimento)}${c.sublocal ? ' - ' + esc(c.sublocal) : ''}</td>
+                        <td>${c.data ? new Date(c.data).toLocaleDateString('pt-BR') : '-'}</td>
+                        <td>${badgeSLA}</td>
+                    </tr>
+                `;
+            }).join('');
+        }
+
+        function atualizarCardsResumo() {
+            document.getElementById('quickAbertos').textContent = CHAMADOS.filter(c => (c.status || '').toLowerCase() === 'aberto').length;
+            document.getElementById('quickAndamento').textContent = CHAMADOS.filter(c => (c.status || '').toLowerCase().includes('andamento')).length;
+            document.getElementById('quickConcluidos').textContent = CHAMADOS.filter(c => (c.status || '').toLowerCase().includes('conclu')).length;
+            document.getElementById('quickVencidos').textContent = CHAMADOS.filter(c => c.slaVencido && !(c.status || '').toLowerCase().includes('conclu')).length;
+        }
+
+        function filtrarRapido(val) {
+            FILTRO_RAPIDO = (FILTRO_RAPIDO === val) ? null : val;
+            document.getElementById('filterStatus').value = (FILTRO_RAPIDO && FILTRO_RAPIDO !== '__vencidos__') ? FILTRO_RAPIDO : '';
+            filtrar();
+        }
+
+        function novoChamado() {
+            EDICAO_ID = null;
+            document.getElementById('formChamado').reset();
+            document.getElementById('statusEditar').style.display = 'none';
+            document.getElementById('btnDeletar').style.display = 'none';
+            document.getElementById('btnSubmit').textContent = 'Criar Chamado';
+            document.getElementById('modalTitulo').textContent = '➕ Novo Chamado';
+            carregarSubLocais();
+            document.getElementById('modalFormulario').style.display = 'flex';
+        }
+
+        function abrirFormularioEditar(id) {
+            const c = CHAMADOS.find(x => x.id === id);
+            if (!c) return;
+            EDICAO_ID = id;
+            document.getElementById('titulo').value = c.titulo;
+            document.getElementById('descricao').value = limparHTML(c.descricao || '');
+            document.getElementById('solicitante').value = c.solicitante;
+            document.getElementById('email').value = c.email || '';
+            
+            const setorExistente = Object.keys(OPCOES_LOCAIS).find(k => k.toLowerCase() === (c.setorAtendimento || c.setor || '').toLowerCase()) || '';
+            document.getElementById('setor').value = setorExistente;
+            
+            carregarSubLocais(c.sublocal || null);
+            
+            document.getElementById('prioridade').value = c.prioridade || 'Média';
+            document.getElementById('status').value = c.status || 'Aberto';
+            document.getElementById('statusEditar').style.display = 'block';
+            document.getElementById('btnSubmit').textContent = 'Guardar Alterações';
+            document.getElementById('btnDeletar').style.display = (PAPEL_USUARIO === 'admin') ? 'block' : 'none';
+            document.getElementById('modalTitulo').textContent = '✏️ Editar Chamado';
+            document.getElementById('modalFormulario').style.display = 'flex';
+        }
+
+        function fecharFormulario() { document.getElementById('modalFormulario').style.display = 'none'; }
+
+        async function salvarChamado(e) {
+            e.preventDefault();
+            const dados = {
+                titulo: document.getElementById('titulo').value,
+                descricao: document.getElementById('descricao').value,
+                solicitante: document.getElementById('solicitante').value,
+                email: document.getElementById('email').value,
+                setor: document.getElementById('setor').value,
+                sublocal: document.getElementById('sublocal').value,
+                prioridade: document.getElementById('prioridade').value
+            };
+
+            if (EDICAO_ID) {
+                dados.status = document.getElementById('status').value;
+            }
+
+            const url = EDICAO_ID ? `${BACKEND_URL}/api/editar-chamado/${EDICAO_ID}` : `${BACKEND_URL}/api/criar-chamado`;
+            const method = EDICAO_ID ? 'PATCH' : 'POST';
+
+            try {
+                const res = await authFetch(url, { method, headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(dados) });
+                if (res.ok) {
+                    alert('Salvo com sucesso!');
+                    fecharFormulario();
+                    carregarDados();
+                }
+            } catch (err) { alert('Erro ao salvar'); }
+        }
+
+        async function deletarChamadoAtual() {
+            if (!EDICAO_ID || !confirm('Excluir este chamado permanentemente?')) return;
+            try {
+                const res = await authFetch(`${BACKEND_URL}/api/deletar-chamado/${EDICAO_ID}`, { method: 'DELETE' });
+                if (res.ok) {
+                    alert('Deletado!');
+                    fecharFormulario();
+                    carregarDados();
+                }
+            } catch (err) { alert('Erro ao deletar'); }
+        }
+
+        function sincronizar() { carregarDados(); alert('Dados sincronizados!'); }
+        function limparCache() { localStorage.clear(); sessionStorage.clear(); location.reload(); }
+        function exportar() { alert('Função de exportação'); }
+        function imprimir() { window.print(); }
+
+        window.addEventListener('load', () => {
+            popularSelectLocais();
+            if (!DASHBOARD_TOKEN) {
+                mostrarLogin();
+            } else {
+                esconderLogin();
+                iniciarDashboard();
+            }
+        });
+    </script>
+</body>
+</html>
